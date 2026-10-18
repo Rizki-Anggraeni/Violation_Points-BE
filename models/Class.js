@@ -5,9 +5,8 @@ const classSchema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true
-  }
-}, {
-  timestamps: true
-});
+  },
+  // Anda bisa menambahkan field lain di sini di masa depan, misal: homeroom_teacher_id
+}, { timestamps: true });
 
 module.exports = mongoose.model('Class', classSchema);
