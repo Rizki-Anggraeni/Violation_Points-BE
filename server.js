@@ -47,6 +47,9 @@ app.use('/api/violation-rules', violationRuleRoutes);
 const violationRoutes = require('./routes/violationRoutes');
 app.use('/api/violations', violationRoutes);
 
+const bkRoutes = require('./routes/bkRoutes');
+app.use('/api/bk', bkRoutes);
+
 // Base Route
 app.get('/', (req, res) => {
   res.json({ message: 'API Sistem Poin Pelanggaran Siswa berjalan' });
