@@ -10,6 +10,16 @@ const { getMessaging } = require('firebase-admin/messaging');
 
 router.use(authMiddleware);
 
+// Pemisahan hak akses: SUPERADMIN tidak memiliki akses ke endpoint operasional pelanggaran
+router.use((req, res, next) => {
+    if (req.user?.role === 'superadmin') {
+        return res.status(403).json({
+            message: 'Akses ditolak. SUPERADMIN tidak memiliki akses ke data operasional harian Guru BK.'
+        });
+    }
+    next();
+});
+
 // Middleware proteksi khusus untuk wali kelas dan sekretaris
 const classRestrictedGuard = (req, res, next) => {
     const { role } = req.user;

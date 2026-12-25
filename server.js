@@ -50,6 +50,9 @@ app.use('/api/violations', violationRoutes);
 const bkRoutes = require('./routes/bkRoutes');
 app.use('/api/bk', bkRoutes);
 
+const superadminRoutes = require('./routes/superadminRoutes');
+app.use('/api/superadmin', superadminRoutes);
+
 // Base Route
 app.get('/', (req, res) => {
   res.json({ message: 'API Sistem Poin Pelanggaran Siswa berjalan' });

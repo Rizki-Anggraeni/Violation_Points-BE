@@ -11,6 +11,16 @@ const mongoose = require('mongoose');
 
 router.use(authMiddleware);
 
+// Pemisahan hak akses: SUPERADMIN tidak memiliki akses ke endpoint operasional presensi
+router.use((req, res, next) => {
+    if (req.user?.role === 'superadmin') {
+        return res.status(403).json({
+            message: 'Akses ditolak. SUPERADMIN tidak memiliki akses ke data operasional presensi.'
+        });
+    }
+    next();
+});
+
 // GET: Ambil semua presensi
 router.get('/', async (req, res) => {
     try {

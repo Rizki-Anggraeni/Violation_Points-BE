@@ -5,6 +5,16 @@ const authMiddleware = require('../models/authMiddleware');
 
 router.use(authMiddleware);
 
+// Pemisahan hak akses: SUPERADMIN tidak memiliki akses ke aturan pelanggaran operasional BK
+router.use((req, res, next) => {
+    if (req.user?.role === 'superadmin') {
+        return res.status(403).json({
+            message: 'Akses ditolak. SUPERADMIN tidak memiliki akses ke data operasional aturan pelanggaran.'
+        });
+    }
+    next();
+});
+
 // Middleware untuk memastikan hanya role tertentu yang bisa mengubah data.
 const checkModificationRole = (req, res, next) => {
     const { role } = req.user;

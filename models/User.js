@@ -5,7 +5,13 @@ const userSchema = new mongoose.Schema({
   username: {
     type: String,
     required: true,
-    unique: true
+    unique: true,
+    trim: true
+  },
+  full_name: {
+    type: String,
+    default: '',
+    trim: true
   },
   password: {
     type: String,
@@ -13,13 +19,17 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['orang_tua', 'wali_kelas', 'guru_bk', 'admin', 'sekretaris'],
+    enum: ['superadmin', 'orang_tua', 'wali_kelas', 'guru_bk', 'admin', 'sekretaris'],
     required: true
+  },
+  is_active: {
+    type: Boolean,
+    default: true
   },
   class_id: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Class'
-  }, // ID Kelas untuk user dengan role 'sekretaris'
+  }, // ID Kelas untuk user dengan role 'sekretaris' / 'wali_kelas'
   student_id: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Student',

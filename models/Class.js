@@ -4,9 +4,18 @@ const classSchema = new mongoose.Schema({
   name: {
     type: String,
     required: true,
-    unique: true
+    unique: true,
+    trim: true
   },
-  // Anda bisa menambahkan field lain di sini di masa depan, misal: homeroom_teacher_id
+  academic_year: {
+    type: String,
+    default: '',
+    trim: true
+  },
+  is_archived: {
+    type: Boolean,
+    default: false
+  }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Class', classSchema);

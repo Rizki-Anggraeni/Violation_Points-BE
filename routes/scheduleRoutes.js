@@ -7,6 +7,16 @@ const authMiddleware = require('../models/authMiddleware');
 
 router.use(authMiddleware);
 
+// Pemisahan hak akses: SUPERADMIN tidak memiliki akses ke operasional jadwal harian
+router.use((req, res, next) => {
+    if (req.user?.role === 'superadmin') {
+        return res.status(403).json({
+            message: 'Akses ditolak. SUPERADMIN tidak memiliki akses ke data operasional jadwal.'
+        });
+    }
+    next();
+});
+
 // GET: Ambil semua jadwal
 router.get('/', async (req, res) => {
     try {

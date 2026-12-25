@@ -10,6 +10,13 @@ router.post('/register', async (req, res) => {
     try {
         const { username, password, role, student_nis, class_id } = req.body;
 
+        // Kunci: akun SUPERADMIN tidak boleh dibuat melalui endpoint registrasi
+        if (typeof role === 'string' && role.trim().toLowerCase() === 'superadmin') {
+            return res.status(403).json({
+                message: 'Akses ditolak. Akun SUPERADMIN tidak dapat dibuat melalui registrasi.'
+            });
+        }
+
         // Cek apakah username sudah ada di database
         const existingUser = await User.findOne({ username });
         if (existingUser) {
@@ -77,6 +84,13 @@ router.post('/login', async (req, res) => {
             return res.status(401).json({ message: 'Username atau password salah' });
         }
 
+        // Cek status aktif akun (mencegah akun Guru BK nonaktif login)
+        if (user.is_active === false) {
+            return res.status(403).json({
+                message: 'Akun Anda sedang dinonaktifkan. Silakan hubungi Superadmin.'
+            });
+        }
+
         // Cek kecocokan password
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
@@ -85,7 +99,14 @@ router.post('/login', async (req, res) => {
 
         // Buat JWT Token
         const token = jwt.sign(
-            { id: user._id, role: user.role, class_id: user.class_id, student_id: user.student_id },
+            {
+                id: user._id,
+                username: user.username,
+                full_name: user.full_name || '',
+                role: user.role,
+                class_id: user.class_id,
+                student_id: user.student_id
+            },
             process.env.JWT_SECRET,
             { expiresIn: '1d' } // Token berlaku selama 1 hari
         );

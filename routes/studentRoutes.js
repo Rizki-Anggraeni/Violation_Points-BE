@@ -8,6 +8,16 @@ const mongoose = require('mongoose');
 // Semua endpoint di bawah ini wajib menggunakan token JWT
 router.use(authMiddleware);
 
+// Pemisahan hak akses: SUPERADMIN tidak memiliki akses ke data operasional siswa harian
+router.use((req, res, next) => {
+    if (req.user?.role === 'superadmin') {
+        return res.status(403).json({
+            message: 'Akses ditolak. SUPERADMIN tidak memiliki akses ke data operasional siswa.'
+        });
+    }
+    next();
+});
+
 // Middleware proteksi untuk membatasi modifikasi data siswa (hanya admin & guru BK)
 const checkModificationRole = (req, res, next) => {
     const allowedRoles = ['admin', 'guru_bk', 'bk'];

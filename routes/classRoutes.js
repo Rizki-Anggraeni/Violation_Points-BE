@@ -8,7 +8,9 @@ router.use(authMiddleware);
 // GET: Ambil semua data kelas
 router.get('/', async (req, res) => {
     try {
-        const classes = await Class.find();
+        const includeArchived = req.query.includeArchived === 'true';
+        const filter = includeArchived ? {} : { is_archived: { $ne: true } };
+        const classes = await Class.find(filter).sort({ name: 1 });
         res.status(200).json(classes);
     } catch (error) {
         res.status(500).json({ message: error.message });
