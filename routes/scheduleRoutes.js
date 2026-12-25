@@ -33,7 +33,20 @@ router.get('/', async (req, res) => {
             }
             query.class_id = student.class_id;
         }
+        const toMinutes = (timeStr) => {
+            if (!timeStr || typeof timeStr !== 'string') return Number.MAX_SAFE_INTEGER;
+            const parts = timeStr.trim().replace('.', ':').split(':');
+            const h = parseInt(parts[0], 10);
+            const m = parseInt(parts[1] || '0', 10);
+            if (Number.isNaN(h) || Number.isNaN(m)) return Number.MAX_SAFE_INTEGER;
+            return h * 60 + m;
+        };
+
         const schedules = await Schedule.find(query).populate('class_id');
+        schedules.sort((a, b) =>
+            (toMinutes(a.start_time) - toMinutes(b.start_time)) ||
+            (toMinutes(a.end_time) - toMinutes(b.end_time))
+        );
         res.status(200).json(schedules);
     } catch (error) {
         res.status(500).json({ message: error.message });

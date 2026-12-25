@@ -119,6 +119,20 @@ router.post('/', async (req, res) => {
                         title: 'Peringatan Pelanggaran Siswa',
                         body: `${student.name} telah melakukan pelanggaran: ${rule.violation_name}.`
                     },
+                    android: {
+                        priority: 'high',
+                        notification: {
+                            channelId: 'high_importance_channel',
+                            sound: 'default',
+                            priority: 'high',
+                        },
+                    },
+                    data: {
+                        type: 'violation',
+                        studentId: student._id.toString(),
+                        title: 'Peringatan Pelanggaran Siswa',
+                        body: `${student.name} telah melakukan pelanggaran: ${rule.violation_name}.`,
+                    },
                     token: parentUser.fcmToken
                 };
 
