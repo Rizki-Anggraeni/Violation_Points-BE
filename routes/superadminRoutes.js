@@ -97,6 +97,7 @@ router.post('/staff', async (req, res) => {
     try {
         const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
         const fullName = typeof req.body.full_name === 'string' ? req.body.full_name.trim() : '';
+        const phone = typeof req.body.phone === 'string' ? req.body.phone.trim() : '';
         const password = typeof req.body.password === 'string' ? req.body.password : '';
         const role = typeof req.body.role === 'string' ? req.body.role.trim().toLowerCase() : '';
         const rawClassId = req.body.class_id || null;
@@ -149,6 +150,7 @@ router.post('/staff', async (req, res) => {
         const newStaff = new User({
             username,
             full_name: fullName,
+            phone,
             password,
             role,
             class_id: assignedClassId,
@@ -216,6 +218,10 @@ router.put('/staff/:id', async (req, res) => {
 
         if (typeof req.body.full_name === 'string') {
             account.full_name = req.body.full_name.trim();
+        }
+
+        if (typeof req.body.phone === 'string') {
+            account.phone = req.body.phone.trim();
         }
 
         const nextActive = typeof req.body.is_active === 'boolean'
@@ -660,6 +666,10 @@ router.put('/parents/:id', async (req, res) => {
 
         if (typeof req.body.full_name === 'string') {
             account.full_name = req.body.full_name.trim();
+        }
+
+        if (typeof req.body.phone === 'string') {
+            account.phone = req.body.phone.trim();
         }
 
         if (typeof req.body.is_active === 'boolean') {

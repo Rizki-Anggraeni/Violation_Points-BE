@@ -51,7 +51,47 @@ router.get('/', async (req, res) => {
             }
             query.class_id = classId;
         }
-        const students = await Student.find(query).populate('class_id', 'name'); // Jika model Class sudah ada
+        const students = await Student.find(query).populate('class_id', 'name').lean();
+
+        if (userRole === 'orang_tua' && students.length > 0) {
+            const classIds = [
+                ...new Set(
+                    students
+                        .map((s) => (s.class_id?._id ? String(s.class_id._id) : (s.class_id ? String(s.class_id) : null)))
+                        .filter(Boolean)
+                )
+            ];
+
+            if (classIds.length > 0) {
+                const homeroomTeachers = await User.find({
+                    role: 'wali_kelas',
+                    class_id: { $in: classIds },
+                    is_active: { $ne: false }
+                })
+                    .select('username full_name phone class_id')
+                    .lean();
+
+                const teacherByClass = new Map(
+                    homeroomTeachers.map((t) => [String(t.class_id), t])
+                );
+
+                const enriched = students.map((s) => {
+                    const cId = s.class_id?._id ? String(s.class_id._id) : (s.class_id ? String(s.class_id) : null);
+                    const teacher = cId ? teacherByClass.get(cId) : null;
+                    return {
+                        ...s,
+                        homeroom_teacher: teacher
+                            ? {
+                                name: teacher.full_name || teacher.username || 'Wali Kelas',
+                                phone: teacher.phone || ''
+                            }
+                            : null
+                    };
+                });
+                return res.status(200).json(enriched);
+            }
+        }
+
         res.status(200).json(students);
     } catch (error) {
         res.status(500).json({ message: error.message });
