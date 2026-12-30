@@ -30,10 +30,18 @@ const checkModificationRole = (req, res, next) => {
 };
 router.use(checkModificationRole);
 
-// GET: Ambil semua data aturan pelanggaran
+// GET: Ambil semua data aturan pelanggaran (opsional filter ?type=violation | ?type=achievement)
 router.get('/', async (req, res) => {
     try {
-        const rules = await ViolationRule.find();
+        const { type } = req.query;
+        let filter = {};
+        if (type === 'violation') {
+            filter = { points: { $gte: 0 } };
+        } else if (type === 'achievement') {
+            filter = { points: { $lt: 0 } };
+        }
+
+        const rules = await ViolationRule.find(filter);
         res.status(200).json(rules);
     } catch (error) {
         res.status(500).json({ message: error.message });

@@ -21,6 +21,8 @@ router.use((req, res, next) => {
     next();
 });
 
+const isBreakSchedule = (subject) => typeof subject === 'string' && /istirahat/i.test(subject);
+
 // GET: Ambil semua presensi
 router.get('/', async (req, res) => {
     try {
@@ -47,7 +49,10 @@ router.get('/', async (req, res) => {
             .populate('student_id', 'name nis')
             .populate('schedule_id', 'subject day')
             .populate('submitted_by', 'username role');
-        res.status(200).json(attendances);
+        const filteredAttendances = attendances.filter(
+            (att) => !isBreakSchedule(att.schedule_id?.subject)
+        );
+        res.status(200).json(filteredAttendances);
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
@@ -86,10 +91,17 @@ router.post('/', async (req, res) => {
             return res.status(403).json({ message: 'Akses ditolak. Anda tidak memiliki izin untuk menginput presensi.' });
         }
 
+        // Validasi jadwal & tolak input presensi untuk jadwal istirahat
+        const schedule = await Schedule.findById(schedule_id);
+        if (!schedule) {
+            return res.status(404).json({ message: 'Jadwal tidak ditemukan' });
+        }
+        if (isBreakSchedule(schedule.subject)) {
+            return res.status(400).json({ message: 'Jadwal istirahat tidak memerlukan input presensi.' });
+        }
+
         // --- LOGIKA OTORISASI WAKTU UNTUK SEKRETARIS ---
         if (req.user.role === 'sekretaris') {
-            const schedule = await Schedule.findById(schedule_id);
-            if (!schedule) return res.status(404).json({ message: 'Jadwal tidak ditemukan' });
 
             if (schedule.class_id.toString() !== req.user.class_id?.toString()) {
                 return res.status(403).json({ message: 'Akses ditolak. Anda hanya dapat mengisi presensi untuk kelas Anda sendiri.' });

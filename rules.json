@@ -62,13 +62,13 @@
   { "violation_name": "Hamil dan Menghamili", "points": 100, "category": "Berat" },
   { "violation_name": "Tindakan Asusila (pacaran berlebihan) di lingkungan sekolah", "points": 75, "category": "Berat" },
   { "violation_name": "Siswa yang terlibat pelanggaran dan berhubungan pihak yang berwajib", "points": 100, "category": "Berat" },
-  { "violation_name": "Peringkat 1-5 dikelas", "points": -10, "category": "Ringan" },
-  { "violation_name": "Pengurus Kelas", "points": -5, "category": "Ringan" },
-  { "violation_name": "Pengurus OSIS / MPK", "points": -15, "category": "Ringan" },
-  { "violation_name": "Pengurus Ekstrakurikuler", "points": -10, "category": "Ringan" },
-  { "violation_name": "Juara Sekolah", "points": -7, "category": "Ringan" },
-  { "violation_name": "Juara Kecamatan", "points": -10, "category": "Ringan" },
-  { "violation_name": "Juara Kabupaten", "points": -15, "category": "Ringan" },
-  { "violation_name": "Juara Provinsi", "points": -20, "category": "Ringan" },
-  { "violation_name": "Juara Nasional", "points": -25, "category": "Ringan" }
+  { "violation_name": "Peringkat 1-5 dikelas", "points": -10, "category": "Prestasi" },
+  { "violation_name": "Pengurus Kelas", "points": -5, "category": "Prestasi" },
+  { "violation_name": "Pengurus OSIS / MPK", "points": -15, "category": "Prestasi" },
+  { "violation_name": "Pengurus Ekstrakurikuler", "points": -10, "category": "Prestasi" },
+  { "violation_name": "Juara Sekolah", "points": -7, "category": "Prestasi" },
+  { "violation_name": "Juara Kecamatan", "points": -10, "category": "Prestasi" },
+  { "violation_name": "Juara Kabupaten", "points": -15, "category": "Prestasi" },
+  { "violation_name": "Juara Provinsi", "points": -20, "category": "Prestasi" },
+  { "violation_name": "Juara Nasional", "points": -25, "category": "Prestasi" }
 ]

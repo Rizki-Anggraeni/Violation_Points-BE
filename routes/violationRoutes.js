@@ -109,7 +109,7 @@ router.post('/', async (req, res) => {
         const student = await Student.findById(student_id);
         if (!student) return res.status(404).json({ message: 'Data siswa tidak ditemukan' });
         
-        student.total_points += rule.points;
+        student.total_points = Math.max(0, student.total_points + rule.points);
         await student.save();
 
         // Simpan riwayat dengan reported_by dari token
@@ -123,11 +123,17 @@ router.post('/', async (req, res) => {
 
             // 2. Jika akun orang tua ditemukan dan memiliki fcmToken
             if (parentUser && parentUser.fcmToken) {
+                const isAchievement = rule.points < 0;
+                const notifTitle = isAchievement ? 'Catatan Prestasi Siswa' : 'Peringatan Pelanggaran Siswa';
+                const notifBody = isAchievement
+                    ? `${student.name} memperoleh pengurangan poin (${rule.points}) dari prestasi: ${rule.violation_name}.`
+                    : `${student.name} telah melakukan pelanggaran: ${rule.violation_name}.`;
+
                 // 3. Buat payload notifikasi
                 const message = {
                     notification: {
-                        title: 'Peringatan Pelanggaran Siswa',
-                        body: `${student.name} telah melakukan pelanggaran: ${rule.violation_name}.`
+                        title: notifTitle,
+                        body: notifBody
                     },
                     android: {
                         priority: 'high',
@@ -138,10 +144,10 @@ router.post('/', async (req, res) => {
                         },
                     },
                     data: {
-                        type: 'violation',
+                        type: isAchievement ? 'achievement' : 'violation',
                         studentId: student._id.toString(),
-                        title: 'Peringatan Pelanggaran Siswa',
-                        body: `${student.name} telah melakukan pelanggaran: ${rule.violation_name}.`,
+                        title: notifTitle,
+                        body: notifBody,
                     },
                     token: parentUser.fcmToken
                 };
@@ -224,7 +230,7 @@ router.delete('/:id', async (req, res) => {
 
         await Violation.findByIdAndDelete(req.params.id);
 
-        if (studentId && rulePoints > 0) {
+        if (studentId && rulePoints !== 0) {
             const student = await Student.findById(studentId);
             if (student) {
                 student.total_points = Math.max(0, student.total_points - rulePoints);

@@ -76,7 +76,8 @@ router.post('/register', async (req, res) => {
 // POST: Login User
 router.post('/login', async (req, res) => {
     try {
-        const { username, password } = req.body;
+        const { username, password, rememberMe } = req.body;
+        const isRemembered = Boolean(rememberMe);
 
         // Cari user berdasarkan username
         const user = await User.findOne({ username });
@@ -97,7 +98,9 @@ router.post('/login', async (req, res) => {
             return res.status(401).json({ message: 'Username atau password salah' });
         }
 
-        // Buat JWT Token
+        // Buat JWT Token (30 hari jika Remember Me aktif, 1 hari jika sesi standar)
+        const expiresIn = isRemembered ? '30d' : '1d';
+        const maxAgeSeconds = isRemembered ? 30 * 24 * 60 * 60 : 24 * 60 * 60;
         const token = jwt.sign(
             {
                 id: user._id,
@@ -108,10 +111,10 @@ router.post('/login', async (req, res) => {
                 student_id: user.student_id
             },
             process.env.JWT_SECRET,
-            { expiresIn: '1d' } // Token berlaku selama 1 hari
+            { expiresIn }
         );
 
-        res.status(200).json({ message: 'Login berhasil', token });
+        res.status(200).json({ message: 'Login berhasil', token, rememberMe: isRemembered, maxAgeSeconds });
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

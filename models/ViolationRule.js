@@ -11,7 +11,7 @@ const violationRuleSchema = new mongoose.Schema({
   },
   category: {
     type: String,
-    enum: ['Ringan', 'Sedang', 'Berat'],
+    enum: ['Ringan', 'Sedang', 'Berat', 'Prestasi'],
     required: true
   }
 }, {
