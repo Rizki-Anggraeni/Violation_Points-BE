@@ -6,10 +6,20 @@ const violationSchema = new mongoose.Schema({
     ref: 'Student',
     required: true
   },
+  record_type: {
+    type: String,
+    enum: ['violation', 'achievement'],
+    default: 'violation'
+  },
   rule_id: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'ViolationRule',
-    required: true
+    default: null
+  },
+  achievement_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Achievement',
+    default: null
   },
   date: {
     type: Date,
@@ -25,6 +35,12 @@ const violationSchema = new mongoose.Schema({
   }
 }, {
   timestamps: true
+});
+
+violationSchema.pre('validate', function () {
+  if (!this.rule_id && !this.achievement_id) {
+    throw new Error('Harus memilih aturan pelanggaran atau prestasi.');
+  }
 });
 
 module.exports = mongoose.model('Violation', violationSchema);

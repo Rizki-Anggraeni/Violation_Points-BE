@@ -10,6 +10,7 @@
     "start": "node server.js",
     "seed:superadmin": "node seeders/seedSuperadmin.js",
     "seed:superadmin-master": "node seeders/seedSuperadminMasterData.js",
+    "migrate:achievements": "node seeders/migrateAchievements.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

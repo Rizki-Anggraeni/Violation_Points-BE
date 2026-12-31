@@ -80,6 +80,9 @@ app.use('/api/attendances', attendanceRoutes);
 const violationRuleRoutes = require('./routes/violationRuleRoutes');
 app.use('/api/violation-rules', violationRuleRoutes);
 
+const achievementRoutes = require('./routes/achievementRoutes');
+app.use('/api/achievements', achievementRoutes);
+
 const violationRoutes = require('./routes/violationRoutes');
 app.use('/api/violations', violationRoutes);
 
